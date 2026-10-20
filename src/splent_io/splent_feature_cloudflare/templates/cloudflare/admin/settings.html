@@ -1,12 +1,12 @@
 {% extends "base_template.html" %}
 
-{% block title %}Captcha{% endblock %}
+{% block title %}{{ _('Captcha') }}{% endblock %}
 
 {% block content %}
 <div class="d-flex flex-column align-items-start gap-2 mb-4">
     <div>
-        <h1 class="h3 mb-0">Captcha — Cloudflare Turnstile</h1>
-        <p class="text-muted mb-0">Keys used to protect forms from spam. Editable here, no .env edit needed.</p>
+        <h1 class="h3 mb-0">{{ _('Cloudflare Turnstile captcha') }}</h1>
+        <p class="text-muted mb-0">{{ _('Keys used to protect forms from spam. Editable here, no .env edit needed.') }}</p>
     </div>
 </div>
 
@@ -21,26 +21,35 @@
     <div class="card-body">
         <div class="row g-3">
             <div class="col-12">
-                <label class="form-label" for="site_key">Site key</label>
-                <input id="site_key" name="site_key" class="form-control" value="{{ setting('turnstile_site_key', '') }}" placeholder="1x00000000000000000000AA">
-                <div class="form-text">Public key, rendered in the page next to the widget.</div>
+                <label class="form-label" for="site_key">{{ _('Site key') }}</label>
+                <input id="site_key" name="site_key" class="form-control" value="{{ setting('turnstile_site_key', '') }}" placeholder="1x00000000000000000000AA" autocomplete="off">
+                <div class="form-text">{{ _('Public key, rendered in the page next to the widget.') }}</div>
             </div>
             <div class="col-12">
-                <label class="form-label" for="secret_key">Secret key</label>
-                <input id="secret_key" name="secret_key" type="password" class="form-control" value="{{ setting('turnstile_secret_key', '') }}" placeholder="1x0000000000000000000000000000000AA">
-                <div class="form-text">Private key, used server-side to verify submissions. Keep it secret.</div>
+                <label class="form-label" for="secret_key">{{ _('Secret key') }}</label>
+                {# The stored secret is never written into the page. #}
+                <input id="secret_key" name="secret_key" type="password" class="form-control" value="" autocomplete="new-password">
+                <div class="form-text">{{ _('Private key, used server-side to verify submissions. Once stored it is never shown again.') }}</div>
+                {% if secret_stored %}
+                    <div class="form-text" data-secret-state="stored">{{ _('A secret key is stored. Leave the field empty to keep it, or type a new one to replace it.') }}</div>
+                    <div class="form-check mt-2">
+                        <input class="form-check-input" type="checkbox" name="remove_secret_key" id="remove_secret_key" value="1">
+                        <label class="form-check-label" for="remove_secret_key">{{ _('Remove the stored secret key and use the one in the product configuration') }}</label>
+                    </div>
+                {% else %}
+                    <div class="form-text" data-secret-state="none">{{ _('No secret key is stored here, so the one in the product configuration is used. Type one to store it.') }}</div>
+                {% endif %}
             </div>
             <div class="col-12">
                 <div class="alert alert-info mb-0 py-2">
-                    Cloudflare's official <strong>test keys</strong> are used by default, so development works out of the box (they always pass).
-                    Get real keys for production from your
-                    <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">Cloudflare Turnstile dashboard</a>.
+                    {{ _("Cloudflare's official test keys are used by default, so development works out of the box (they always pass).") }}
+                    <a href="https://dash.cloudflare.com/?to=/:account/turnstile" target="_blank" rel="noopener">{{ _('Get real keys for production from the Cloudflare Turnstile dashboard.') }}</a>
                 </div>
             </div>
         </div>
     </div>
     <div class="card-footer text-end">
-        <button class="btn btn-primary" type="submit">Save</button>
+        <button class="btn btn-primary" type="submit">{{ _('Save') }}</button>
     </div>
 </form>
 {% endblock %}

@@ -1,0 +1,98 @@
+# Spanish translations for splent_feature_cloudflare.
+# Copyright (C) 2026 splent-io
+# This file is distributed under the same license as the
+# splent_feature_cloudflare project.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: splent_feature_cloudflare\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-10-21 00:18+0200\n"
+"PO-Revision-Date: 2026-10-21 00:19+0200\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: es\n"
+"Language-Team: es <LL@li.org>\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.18.0\n"
+
+#: src/splent_io/splent_feature_cloudflare/routes.py:35
+msgid "Captcha settings saved."
+msgstr "Ajustes del captcha guardados."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:3
+msgid "Captcha"
+msgstr "Captcha"
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:8
+msgid "Cloudflare Turnstile captcha"
+msgstr "Captcha de Cloudflare Turnstile"
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:9
+msgid "Keys used to protect forms from spam. Editable here, no .env edit needed."
+msgstr ""
+"Claves que protegen los formularios del spam. Se editan aquí, sin tocar "
+"el .env."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:24
+msgid "Site key"
+msgstr "Clave del sitio"
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:26
+msgid "Public key, rendered in the page next to the widget."
+msgstr "Clave pública, se escribe en la página junto al widget."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:29
+msgid "Secret key"
+msgstr "Clave secreta"
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:32
+msgid ""
+"Private key, used server-side to verify submissions. Once stored it is "
+"never shown again."
+msgstr ""
+"Clave privada, el servidor la usa para verificar los envíos. Una vez "
+"guardada no se vuelve a mostrar."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:34
+msgid ""
+"A secret key is stored. Leave the field empty to keep it, or type a new "
+"one to replace it."
+msgstr ""
+"Hay una clave secreta guardada. Deja el campo vacío para conservarla o "
+"escribe una nueva para sustituirla."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:37
+msgid "Remove the stored secret key and use the one in the product configuration"
+msgstr ""
+"Eliminar la clave secreta guardada y usar la de la configuración del "
+"producto"
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:40
+msgid ""
+"No secret key is stored here, so the one in the product configuration is "
+"used. Type one to store it."
+msgstr ""
+"Aquí no hay ninguna clave secreta guardada, así que se usa la de la "
+"configuración del producto. Escribe una para guardarla."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:45
+msgid ""
+"Cloudflare's official test keys are used by default, so development works"
+" out of the box (they always pass)."
+msgstr ""
+"Por defecto se usan las claves de prueba oficiales de Cloudflare, así que"
+" el desarrollo funciona sin configurar nada (siempre aprueban)."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:46
+msgid "Get real keys for production from the Cloudflare Turnstile dashboard."
+msgstr ""
+"Consigue las claves reales para producción en el panel de Cloudflare "
+"Turnstile."
+
+#: src/splent_io/splent_feature_cloudflare/templates/cloudflare/admin/settings.html:52
+msgid "Save"
+msgstr "Guardar"
+

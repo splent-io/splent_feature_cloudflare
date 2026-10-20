@@ -6,8 +6,12 @@ from splent_io.splent_feature_cloudflare.routes import ADMIN_ROLES
 
 
 def cloudflare_admin_link():
-    """Sidebar entry for the Captcha (Cloudflare Turnstile) settings screen."""
-    if not has_role(*ADMIN_ROLES):
+    """Sidebar entry for the Captcha (Cloudflare Turnstile) settings screen.
+
+    Drawn for the accounts the screen lets in. Asking with the endpoint the
+    link opens makes it follow an access policy another feature registers.
+    """
+    if not has_role(*ADMIN_ROLES, endpoint="cloudflare.admin_settings"):
         return ""
     active = (
         "active"

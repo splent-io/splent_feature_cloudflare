@@ -27,14 +27,31 @@ keys are site secrets and switch the captcha of every form, so staff are
 refused too. Any other signed-in account gets 403 and does not see the
 Captcha link in the sidebar, and an anonymous visitor is sent to log in.
 
-A product cannot change this. There is no setting for it, and a refinement
-cannot loosen it either, because it may add routes to this feature but never
-replace one of its own. To let a person manage the keys, give their account
-the admin role.
+There is no setting for this role, and a refinement cannot replace the view
+that checks it, because it may add routes to this feature but never replace
+one of its own. Another feature can decide for this screen with an access
+policy registered for the prefix `cloudflare.admin`
+(`register_access_policy`, splent_framework 1.20.0). The framework asks the
+policy before the role. It answers True to let an account in, False to
+refuse it, or None to leave the decision to the role, and the sidebar link
+follows the same answer. That is the way to let a group of accounts manage
+only this section, for example the people who run the site's integrations,
+without giving them the admin role.
+See [Access control](https://docs.splent.io/framework/access-control).
+
+Without such a feature, give the person's account the admin role. The staff
+role does not open this screen. Staff opens every panel screen that asks
+for `PANEL_ROLES`, and this one asks for `ADMIN_ROLES`.
 
 ```bash
 splent feature:auth set-role someone@example.com admin
 ```
+
+The stored secret key is never sent back to the browser. The settings
+screen says whether one is stored and leaves its field empty. Saving with
+the field empty keeps the stored secret, typing a new one replaces it, and
+the remove box clears it, so the product's `TURNSTILE_SECRET_KEY` is used
+again.
 
 ## Use it in a product
 
