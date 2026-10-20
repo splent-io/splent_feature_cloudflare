@@ -26,6 +26,8 @@ The panel edits the keys at `/admin/captcha`.
 keys are site secrets and switch the captcha of every form, so staff are
 refused too. Any other signed-in account gets 403 and does not see the
 Captcha link in the sidebar, and an anonymous visitor is sent to log in.
+The feature has no public screen of its own. Its check runs inside the
+public forms of other features, through their signals.
 
 There is no setting for this role, and a refinement cannot replace the view
 that checks it, because it may add routes to this feature but never replace
@@ -52,6 +54,13 @@ screen says whether one is stored and leaves its field empty. Saving with
 the field empty keeps the stored secret, typing a new one replaces it, and
 the remove box clears it, so the product's `TURNSTILE_SECRET_KEY` is used
 again.
+
+While the secret in effect is Cloudflare's always-pass test key, the
+default of `TURNSTILE_SECRET_KEY`, the settings screen warns that the
+captcha does not protect the forms, even when a real site key is stored.
+When a real secret is stored and the product's is the test key, the remove
+box says that removing it leaves the forms unprotected. A live site stores
+its real secret here or sets it in its configuration.
 
 ## Use it in a product
 

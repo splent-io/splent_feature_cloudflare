@@ -6,10 +6,20 @@ now always comes back empty and the screen only says whether a secret is
 stored. Submitting it empty keeps the stored secret, a new value replaces
 it, and the remove box clears it, which hands the check back to the
 product's TURNSTILE_SECRET_KEY. The site key is public and stays visible.
+
+That key defaults to Cloudflare's always-pass test key, so one click on the
+remove box could leave the forms unprotected while a real site key stayed
+stored. The screen now warns while the test key is the secret in effect,
+and says beside the remove box when it is the one the box would hand back.
 """
 
 from splent_framework.services.service_locator import service_proxy
 from splent_io.splent_feature_auth.repositories import UserRepository
+from splent_io.splent_feature_cloudflare.config import TEST_SECRET_KEY
+
+# The marks of the two warnings, stable whatever language the screen speaks.
+IN_EFFECT = 'data-secret-warning="test-key"'
+HANDS_BACK = 'data-remove-hands-back="test-key"'
 
 SITE_KEY = "site-key-of-the-site"
 SECRET_KEY = "secret-key-of-the-site"
@@ -97,3 +107,70 @@ def test_a_new_value_wins_over_the_remove_box(test_client):
         test_client, site_key=SITE_KEY, secret_key="a-new-secret", remove_secret_key="1"
     )
     assert _stored(test_client, "turnstile_secret_key") == "a-new-secret"
+
+
+def _configure(test_client, monkeypatch, secret):
+    """The product's TURNSTILE_SECRET_KEY, used when none is stored."""
+    monkeypatch.setitem(test_client.application.config, "TURNSTILE_SECRET_KEY", secret)
+
+
+def _screen(test_client):
+    return test_client.get("/admin/captcha").get_data(as_text=True)
+
+
+def test_the_screen_warns_while_the_test_secret_is_in_effect(test_client, monkeypatch):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, TEST_SECRET_KEY)
+    html = _screen(test_client)
+    assert IN_EFFECT in html
+    # Nothing is stored, so there is no remove box to warn beside.
+    assert HANDS_BACK not in html
+
+
+def test_the_screen_warns_when_the_test_secret_is_the_one_stored(
+    test_client, monkeypatch
+):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, "a-real-configured-secret")
+    _store(
+        test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=TEST_SECRET_KEY
+    )
+    assert IN_EFFECT in _screen(test_client)
+
+
+def test_a_real_stored_secret_over_the_test_one_says_what_the_box_hands_back(
+    test_client, monkeypatch
+):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, TEST_SECRET_KEY)
+    _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
+    html = _screen(test_client)
+    assert IN_EFFECT not in html
+    assert HANDS_BACK in html
+
+
+def test_no_warning_with_a_real_configured_secret(test_client, monkeypatch):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, "a-real-configured-secret")
+    html = _screen(test_client)
+    assert IN_EFFECT not in html
+    assert HANDS_BACK not in html
+    _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
+    html = _screen(test_client)
+    assert IN_EFFECT not in html
+    assert HANDS_BACK not in html
+
+
+def test_removing_the_secret_onto_the_test_key_warns_on_the_next_screen(
+    test_client, monkeypatch
+):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, TEST_SECRET_KEY)
+    _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
+    response = test_client.post(
+        "/admin/captcha",
+        data={"site_key": SITE_KEY, "secret_key": "", "remove_secret_key": "1"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert IN_EFFECT in response.get_data(as_text=True)

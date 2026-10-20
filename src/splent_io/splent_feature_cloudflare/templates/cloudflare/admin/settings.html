@@ -16,6 +16,13 @@
     {% endfor %}
 {% endwith %}
 
+{% if test_secret_in_use %}
+    {# The always-pass test key accepts any token, so the forms are open to spam. #}
+    <div class="alert alert-warning py-2" role="alert" data-secret-warning="test-key">
+        {{ _("The secret key in effect is Cloudflare's test key, which accepts any token, so the captcha does not protect the forms. Store the real secret key here or set it in the product configuration.") }}
+    </div>
+{% endif %}
+
 <form method="POST" class="card">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
     <div class="card-body">
@@ -36,6 +43,9 @@
                         <input class="form-check-input" type="checkbox" name="remove_secret_key" id="remove_secret_key" value="1">
                         <label class="form-check-label" for="remove_secret_key">{{ _('Remove the stored secret key and use the one in the product configuration') }}</label>
                     </div>
+                    {% if test_secret_configured %}
+                        <div class="form-text text-warning" data-remove-hands-back="test-key">{{ _("The product configuration holds Cloudflare's test key, so removing the stored one leaves the forms unprotected.") }}</div>
+                    {% endif %}
                 {% else %}
                     <div class="form-text" data-secret-state="none">{{ _('No secret key is stored here, so the one in the product configuration is used. Type one to store it.') }}</div>
                 {% endif %}
