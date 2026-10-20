@@ -3,10 +3,14 @@
 The settings screen only asked for a login, so any registered account could
 read the Turnstile secret key and replace both keys, which switches the
 captcha of every form on the site, and the sidebar offered the link to
-everyone. The keys are site secrets, so staff are refused as well: only an
+everyone. The keys are site secrets, so staff are refused as well. Only an
 admin gets in, everyone else signed in gets 403 and an anonymous visitor is
 sent to log in. Another feature can decide for this screen with an access
 policy, and the sidebar link follows it.
+
+Every test here runs without the access policies other features register at
+startup, so the product's own policies cannot open or close this screen
+behind the test's back. They come back when each test ends.
 """
 
 import pytest
@@ -18,18 +22,27 @@ from splent_framework.services.service_locator import service_proxy
 from splent_io.splent_feature_auth.models import User
 from splent_io.splent_feature_auth.repositories import UserRepository
 
+pytestmark = pytest.mark.usefixtures("no_access_policies")
+
+PACKAGE = "splent_io.splent_feature_cloudflare"
+
 STORED = {
     "turnstile_site_key": "site-key-of-the-site",
     "turnstile_secret_key": "secret-key-of-the-site",
 }
 
-# What a POST sends: a new pair of keys, which an admin's request stores.
+# What a POST sends, a new pair of keys, which an admin's request stores.
 FORM = {"site_key": "site-key-from-the-form", "secret_key": "secret-key-from-the-form"}
 
 
 def _stored_keys():
     settings = service_proxy("SettingsService")
     return {key: settings.get(key) for key in STORED}
+
+
+def _untouched():
+    """The stored keys are the ones the site had."""
+    return _stored_keys() == STORED
 
 
 def _keys_saved():
@@ -47,15 +60,32 @@ ADMIN_ENDPOINTS = [
     ("POST", "/admin/captcha", 302, _keys_saved),
 ]
 
-# Every other rule the feature serves, open to everyone. There is none: the
-# feature ships no assets, and its check runs inside the other features'
-# form routes through their signals.
+# Every other rule the feature serves, open to everyone, what a visitor
+# without an account gets back and, for a POST, what it must have done.
+# There is none. The feature ships no assets, and its check runs inside the
+# other features' form routes through their signals.
 PUBLIC_ENDPOINTS = []
 
 
 def _ids(endpoint):
     method, rule, *_ = endpoint
     return f"{method} {rule}"
+
+
+def _served(app):
+    """The rules this feature's own views serve, by the module defining them.
+
+    A refiner adds routes to this blueprint through extends.routes from its
+    own package, so its routes do not belong to this feature and are not
+    classified here.
+    """
+    served = set()
+    for rule in app.url_map.iter_rules():
+        module = getattr(app.view_functions[rule.endpoint], "__module__", "") or ""
+        if module == PACKAGE or module.startswith(PACKAGE + "."):
+            for method in rule.methods - {"HEAD", "OPTIONS"}:
+                served.add((method, rule.rule))
+    return served
 
 
 def _account(test_client, email, role):
@@ -84,24 +114,16 @@ def _call(test_client, method, rule):
     return test_client.get(rule)
 
 
+def _public_call(test_client, method, rule):
+    return test_client.open(rule, method=method)
+
+
 def _sidebar_link(test_client, user_id):
     from splent_io.splent_feature_cloudflare.hooks import cloudflare_admin_link
 
     with test_client.application.test_request_context():
         login_user(db.session.get(User, user_id))
         return cloudflare_admin_link()
-
-
-@pytest.fixture
-def access_policy(monkeypatch):
-    """register_access_policy on an empty registry, put back after the test.
-
-    The policies other features registered at startup come back untouched.
-    """
-    from splent_framework.decorators import decorators
-
-    monkeypatch.setattr(decorators, "_policies", {})
-    return register_access_policy
 
 
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_ids)
@@ -111,7 +133,7 @@ def test_anonymous_is_sent_to_log_in(test_client, endpoint):
     assert response.status_code == 302
     assert "login" in response.headers["Location"]
     with test_client.application.app_context():
-        assert _stored_keys() == STORED
+        assert _untouched()
 
 
 @pytest.mark.parametrize("role", ["user", "staff"])
@@ -123,7 +145,7 @@ def test_everyone_but_an_admin_is_refused(test_client, endpoint, role):
     assert response.status_code == 403
     assert b"secret-key-of-the-site" not in response.data
     with test_client.application.app_context():
-        assert _stored_keys() == STORED
+        assert _untouched()
 
 
 @pytest.mark.parametrize("endpoint", ADMIN_ENDPOINTS, ids=_ids)
@@ -134,27 +156,31 @@ def test_an_admin_gets_in(test_client, endpoint):
     assert response.status_code == expected
     if expected == 302:
         assert "login" not in response.headers["Location"]
-    if changed is not None:
-        with test_client.application.app_context():
+    with test_client.application.app_context():
+        if changed is None:
+            # A GET only reads.
+            assert _untouched()
+        else:
             assert changed()
+
+
+@pytest.mark.parametrize("endpoint", PUBLIC_ENDPOINTS, ids=_ids)
+def test_a_public_route_opens_without_an_account(test_client, endpoint):
+    method, rule, expected, done = endpoint
+    response = _public_call(test_client, method, rule)
+    assert response.status_code == expected
+    if expected == 302:
+        assert "login" not in response.headers["Location"]
+    if done is not None:
+        with test_client.application.app_context():
+            assert done(response)
 
 
 def test_every_route_is_classified(test_app):
     """A new route of any kind fails here until it joins one of the two lists."""
-    package = "splent_io.splent_feature_cloudflare"
-    served = set()
-    for rule in test_app.url_map.iter_rules():
-        module = getattr(test_app.view_functions[rule.endpoint], "__module__", "")
-        if (
-            rule.endpoint.startswith("cloudflare.")
-            or module == package
-            or module.startswith(package + ".")
-        ):
-            for method in rule.methods - {"HEAD", "OPTIONS"}:
-                served.add((method, rule.rule))
-
+    served = _served(test_app)
     gated = {(method, rule) for method, rule, *_ in ADMIN_ENDPOINTS}
-    public = set(PUBLIC_ENDPOINTS)
+    public = {(method, rule) for method, rule, *_ in PUBLIC_ENDPOINTS}
     assert all(rule.startswith("/admin") for _, rule in gated)
     assert not any(rule.startswith("/admin") for _, rule in public)
     assert sorted(served - gated - public) == [], "classify these routes"
@@ -170,9 +196,9 @@ def test_the_sidebar_link_is_only_for_admins(test_client, role, shown):
 
 
 def test_an_access_policy_decides_for_the_screen_and_the_link(
-    test_client, access_policy
+    test_client, no_access_policies
 ):
-    keeper_id = _account(test_client, "keeper-captcha@example.com", "staff")
+    keeper_id = _account(test_client, "keeper-captcha@example.com", "user")
     admin_id = _account(test_client, "admin-kept-out-captcha@example.com", "admin")
 
     def key_keepers(user, endpoint, view_args):
@@ -182,14 +208,17 @@ def test_an_access_policy_decides_for_the_screen_and_the_link(
             return False
         return None
 
-    access_policy("cloudflare.admin", key_keepers)
+    # Registered inside no_access_policies, so it goes when the test ends and
+    # the policies other features registered at startup come back.
+    register_access_policy("cloudflare.admin", key_keepers)
 
-    # A staff account the policy lets in opens the screen and sees the link.
+    # A plain account the policy lets in sees the link and opens the screen.
     assert "/admin/captcha" in _sidebar_link(test_client, keeper_id)
     _sign_in_as(test_client, keeper_id)
     assert test_client.get("/admin/captcha").status_code == 200
 
-    # An admin the policy refuses gets 403 and no link.
+    # An admin, the role this screen asks for, gets no link and 403 when the
+    # policy refuses it.
     assert _sidebar_link(test_client, admin_id) == ""
     _sign_in_as(test_client, admin_id)
     assert test_client.get("/admin/captcha").status_code == 403
