@@ -11,7 +11,9 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-
+    # has_role, which hides the admin link from the accounts the panel
+    # refuses, lives in the framework since 1.19.0.
+    "splent_framework>=1.19.0",
 ]
 
 [tool.setuptools]
@@ -37,7 +39,7 @@ archetype = "light"
 
 [tool.splent.contract.provides]
 routes     = ["/admin/captcha"]
-blueprints = []
+blueprints = ["cloudflare_bp"]
 models     = []
 commands   = ["hello"]
 hooks      = ["layout.authenticated_sidebar"]
@@ -45,6 +47,9 @@ services   = ["CaptchaService"]
 signals    = []
 translations = []
 docker     = []
+
+[tool.splent.contract.provides.commands_help]
+hello = { usage = "", help = "Example command \u2014 replace with your own." }
 
 [tool.splent.contract.requires]
 features = ["settings"]
@@ -56,7 +61,7 @@ services  = ["CaptchaService"]
 templates = ["cloudflare/admin/settings.html"]
 models    = []
 hooks     = ["layout.authenticated_sidebar"]
-routes    = false
+routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────
 # The defaults are Cloudflare's documented Turnstile TEST keys, which always

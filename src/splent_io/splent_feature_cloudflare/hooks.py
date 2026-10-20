@@ -1,10 +1,14 @@
 from flask import request, url_for
 
+from splent_framework.decorators.decorators import has_role
 from splent_framework.hooks.template_hooks import register_template_hook
+from splent_io.splent_feature_cloudflare.routes import ADMIN_ROLES
 
 
 def cloudflare_admin_link():
     """Sidebar entry for the Captcha (Cloudflare Turnstile) settings screen."""
+    if not has_role(*ADMIN_ROLES):
+        return ""
     active = (
         "active"
         if request.endpoint and request.endpoint.startswith("cloudflare.admin")

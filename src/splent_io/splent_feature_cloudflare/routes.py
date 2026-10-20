@@ -1,15 +1,18 @@
 from flask import flash, redirect, render_template, request, url_for
-from flask_login import login_required
 
 from splent_io.splent_feature_cloudflare import cloudflare_bp
+from splent_framework.decorators.decorators import role_required
 from splent_framework.services.service_locator import service_proxy
+
+# The captcha keys are site secrets, so only administrators manage them.
+ADMIN_ROLES = ("admin",)
 
 
 # =====================================================================
 # ADMIN — Captcha (Cloudflare Turnstile) settings
 # =====================================================================
 @cloudflare_bp.route("/admin/captcha", methods=["GET", "POST"])
-@login_required
+@role_required(*ADMIN_ROLES)
 def admin_settings():
     """Edit the Turnstile keys from the admin (runtime, no .env edit needed)."""
     if request.method == "POST":
