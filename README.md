@@ -26,8 +26,9 @@ The panel edits the keys at `/admin/captcha`.
 keys are site secrets and switch the captcha of every form, so staff are
 refused too. Any other signed-in account gets 403 and does not see the
 Captcha link in the sidebar, and an anonymous visitor is sent to log in.
-The feature has no public screen of its own. Its check runs inside the
-public forms of other features, through their signals.
+The feature has no public screen of its own. Its check runs, through their
+signals, inside the forms other features open to everyone, signed in or
+not.
 
 There is no setting for this role, and a refinement cannot replace the view
 that checks it, because it may add routes to this feature but never replace
