@@ -1,7 +1,7 @@
 """Anti-spam: validate submitted comments with Cloudflare Turnstile.
 
 Listens to the comments feature's ``comment-submitting`` signal. There is NO
-hard dependency on comments — if comments isn't installed the signal is never
+hard dependency on comments. If comments isn't installed the signal is never
 defined and this handler is simply skipped.
 """
 
