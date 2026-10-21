@@ -44,10 +44,11 @@ class CloudflareService:
     def leaves_forms_open(secret):
         """Whether a secret lets every submission through.
 
-        verify() passes everything while the secret is empty, and
-        Cloudflare's test key accepts any token, so with either one in
-        effect the forms are as open as with no captcha at all, even with a
-        real site key in the widget. Right for development, never for a
+        verify() passes everything while the secret is empty. Cloudflare's
+        test secret accepts only Cloudflare's public dummy token, which any
+        bot can send, and refuses the real tokens a real site key produces,
+        so with it the forms keep bots out no better than with no captcha
+        and may refuse real visitors. Right for development, never for a
         live site.
         """
         return not secret or secret == TEST_SECRET_KEY

@@ -36,7 +36,7 @@ def admin_settings():
     is saved as sent.
 
     The screen warns while the secret in effect leaves the forms open,
-    because it is empty or Cloudflare's always-pass test key, and says
+    because it is empty or Cloudflare's test key, and says
     beside the remove box when the secret the box would hand the check back
     to does, so one click cannot quietly leave the forms unprotected. The
     keys are Turnstile's, so the check asks this feature's own service

@@ -65,11 +65,11 @@ hooks     = ["layout.authenticated_sidebar"]
 routes    = true
 
 # ── Configuration ─────────────────────────────────────────────────────────
-# The defaults are Cloudflare's documented Turnstile TEST keys, which always
-# pass, so development works out of the box. A production product sets its
-# real pair in its own .env. The widget shows whenever a site key is set,
-# the test one included, and while the secret is empty or the test key every
-# submission passes, which the settings screen warns about.
+# The defaults are Cloudflare's documented Turnstile TEST keys, so
+# development works out of the box. A production product sets its real pair
+# in its own .env. With an empty secret the check passes every submission,
+# and the test secret passes only Cloudflare's public test token, so neither
+# protects the forms. The settings screen warns about both.
 [tool.splent.config]
 TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
 TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"

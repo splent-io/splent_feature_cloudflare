@@ -22,9 +22,9 @@
         {{ _("No secret key is in effect, so the captcha checks nothing and the forms accept every submission. Store the real secret key here or set it in the product configuration.") }}
     </div>
 {% elif open_in_effect == 'test-key' %}
-    {# The always-pass test key accepts any token, so the forms are open to spam. #}
+    {# The test secret accepts only the public dummy token, which any bot can send. #}
     <div class="alert alert-warning py-2" role="alert" data-secret-warning="test-key">
-        {{ _("The secret key in effect is Cloudflare's test key, which accepts any token, so the captcha does not protect the forms. Store the real secret key here or set it in the product configuration.") }}
+        {{ _("The secret key in effect is Cloudflare's test key, which accepts only Cloudflare's public test token, one any bot can send, and refuses real ones, so the captcha does not protect the forms. Store the real secret key here or set it in the product configuration.") }}
     </div>
 {% endif %}
 
