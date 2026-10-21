@@ -16,7 +16,12 @@
     {% endfor %}
 {% endwith %}
 
-{% if test_secret_in_use %}
+{% if open_in_effect == 'empty' %}
+    {# Without a secret the check lets every submission through. #}
+    <div class="alert alert-warning py-2" role="alert" data-secret-warning="empty">
+        {{ _("No secret key is in effect, so the captcha checks nothing and the forms accept every submission. Store the real secret key here or set it in the product configuration.") }}
+    </div>
+{% elif open_in_effect == 'test-key' %}
     {# The always-pass test key accepts any token, so the forms are open to spam. #}
     <div class="alert alert-warning py-2" role="alert" data-secret-warning="test-key">
         {{ _("The secret key in effect is Cloudflare's test key, which accepts any token, so the captcha does not protect the forms. Store the real secret key here or set it in the product configuration.") }}
@@ -43,7 +48,9 @@
                         <input class="form-check-input" type="checkbox" name="remove_secret_key" id="remove_secret_key" value="1">
                         <label class="form-check-label" for="remove_secret_key">{{ _('Remove the stored secret key and use the one in the product configuration') }}</label>
                     </div>
-                    {% if test_secret_configured %}
+                    {% if open_after_removal == 'empty' %}
+                        <div class="form-text text-warning" data-remove-hands-back="empty">{{ _("The product configuration holds no secret key, so removing the stored one leaves the forms unprotected.") }}</div>
+                    {% elif open_after_removal == 'test-key' %}
                         <div class="form-text text-warning" data-remove-hands-back="test-key">{{ _("The product configuration holds Cloudflare's test key, so removing the stored one leaves the forms unprotected.") }}</div>
                     {% endif %}
                 {% else %}

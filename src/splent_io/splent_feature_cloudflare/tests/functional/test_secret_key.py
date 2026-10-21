@@ -11,15 +11,27 @@ That key defaults to Cloudflare's always-pass test key, so one click on the
 remove box could leave the forms unprotected while a real site key stayed
 stored. The screen now warns while the test key is the secret in effect,
 and says beside the remove box when it is the one the box would hand back.
+
+An empty secret leaves the forms just as open, because the check then lets
+every submission through, but only the test key was warned about. The
+screen now warns for an empty secret too, with its own message, in both
+places.
 """
 
 from splent_framework.services.service_locator import service_proxy
 from splent_io.splent_feature_auth.repositories import UserRepository
 from splent_io.splent_feature_cloudflare.config import TEST_SECRET_KEY
 
-# The marks of the two warnings, stable whatever language the screen speaks.
+# The marks of the warnings, stable whatever language the screen speaks.
+# Each one names the case, the test key or no secret at all.
 IN_EFFECT = 'data-secret-warning="test-key"'
 HANDS_BACK = 'data-remove-hands-back="test-key"'
+NONE_IN_EFFECT = 'data-secret-warning="empty"'
+NONE_HANDED_BACK = 'data-remove-hands-back="empty"'
+
+# Any warning at all, whichever case it names.
+ANY_IN_EFFECT = "data-secret-warning="
+ANY_HANDED_BACK = "data-remove-hands-back="
 
 SITE_KEY = "site-key-of-the-site"
 SECRET_KEY = "secret-key-of-the-site"
@@ -123,7 +135,30 @@ def test_the_screen_warns_while_the_test_secret_is_in_effect(test_client, monkey
     _configure(test_client, monkeypatch, TEST_SECRET_KEY)
     html = _screen(test_client)
     assert IN_EFFECT in html
+    assert NONE_IN_EFFECT not in html
     # Nothing is stored, so there is no remove box to warn beside.
+    assert ANY_HANDED_BACK not in html
+
+
+def test_the_screen_warns_while_no_secret_is_in_effect(test_client, monkeypatch):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, "")
+    html = _screen(test_client)
+    assert NONE_IN_EFFECT in html
+    assert IN_EFFECT not in html
+    # Nothing is stored, so there is no remove box to warn beside.
+    assert ANY_HANDED_BACK not in html
+
+
+def test_a_real_stored_secret_over_no_configured_one_says_what_the_box_hands_back(
+    test_client, monkeypatch
+):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, "")
+    _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
+    html = _screen(test_client)
+    assert ANY_IN_EFFECT not in html
+    assert NONE_HANDED_BACK in html
     assert HANDS_BACK not in html
 
 
@@ -145,20 +180,21 @@ def test_a_real_stored_secret_over_the_test_one_says_what_the_box_hands_back(
     _configure(test_client, monkeypatch, TEST_SECRET_KEY)
     _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
     html = _screen(test_client)
-    assert IN_EFFECT not in html
+    assert ANY_IN_EFFECT not in html
     assert HANDS_BACK in html
+    assert NONE_HANDED_BACK not in html
 
 
 def test_no_warning_with_a_real_configured_secret(test_client, monkeypatch):
     _as_admin(test_client)
     _configure(test_client, monkeypatch, "a-real-configured-secret")
     html = _screen(test_client)
-    assert IN_EFFECT not in html
-    assert HANDS_BACK not in html
+    assert ANY_IN_EFFECT not in html
+    assert ANY_HANDED_BACK not in html
     _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
     html = _screen(test_client)
-    assert IN_EFFECT not in html
-    assert HANDS_BACK not in html
+    assert ANY_IN_EFFECT not in html
+    assert ANY_HANDED_BACK not in html
 
 
 def test_removing_the_secret_onto_the_test_key_warns_on_the_next_screen(
@@ -174,3 +210,18 @@ def test_removing_the_secret_onto_the_test_key_warns_on_the_next_screen(
     )
     assert response.status_code == 200
     assert IN_EFFECT in response.get_data(as_text=True)
+
+
+def test_removing_the_secret_onto_no_secret_warns_on_the_next_screen(
+    test_client, monkeypatch
+):
+    _as_admin(test_client)
+    _configure(test_client, monkeypatch, "")
+    _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
+    response = test_client.post(
+        "/admin/captcha",
+        data={"site_key": SITE_KEY, "secret_key": "", "remove_secret_key": "1"},
+        follow_redirects=True,
+    )
+    assert response.status_code == 200
+    assert NONE_IN_EFFECT in response.get_data(as_text=True)

@@ -40,13 +40,17 @@ class CloudflareService:
     def secret_key(self):
         return self._setting("turnstile_secret_key") or self.configured_secret_key()
 
-    def uses_test_secret(self):
-        """Whether the secret in effect is Cloudflare's always-pass test key.
+    @staticmethod
+    def leaves_forms_open(secret):
+        """Whether a secret lets every submission through.
 
-        Right for development, never for a live site, whose forms it leaves
-        unprotected even with a real site key in the widget.
+        verify() passes everything while the secret is empty, and
+        Cloudflare's test key accepts any token, so with either one in
+        effect the forms are as open as with no captcha at all, even with a
+        real site key in the widget. Right for development, never for a
+        live site.
         """
-        return self.secret_key() == TEST_SECRET_KEY
+        return not secret or secret == TEST_SECRET_KEY
 
     def enabled(self):
         return bool(self.site_key())
@@ -70,7 +74,8 @@ class CloudflareService:
     def verify(self, token, remoteip=None):
         """Validate a Turnstile token with Cloudflare. Returns True/False.
 
-        If no secret is configured, returns True (does not block submissions).
+        If no secret is in effect, returns True and blocks nothing, one of
+        the two cases leaves_forms_open() reports.
         """
         secret = self.secret_key()
         if not secret:

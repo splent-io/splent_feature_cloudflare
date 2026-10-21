@@ -55,12 +55,16 @@ the field empty keeps the stored secret, typing a new one replaces it, and
 the remove box clears it, so the product's `TURNSTILE_SECRET_KEY` is used
 again.
 
-While the secret in effect is Cloudflare's always-pass test key, the
-default of `TURNSTILE_SECRET_KEY`, the settings screen warns that the
-captcha does not protect the forms, even when a real site key is stored.
-When a real secret is stored and the product's is the test key, the remove
-box says that removing it leaves the forms unprotected. A live site stores
-its real secret here or sets it in its configuration.
+Two secrets leave the forms open, even when a real site key is stored. One
+is an empty secret, with which the check lets every submission through, and
+the other is Cloudflare's always-pass test key, the default of
+`TURNSTILE_SECRET_KEY`. `CloudflareService.leaves_forms_open(secret)` is
+true for both. While the secret in effect is one of them, the settings
+screen warns that the captcha does not protect the forms, with a message
+for each case. When a real secret is stored and the product's is empty or
+the test key, the remove box says that removing it leaves the forms
+unprotected, again naming the case. A live site stores its real secret
+here or sets it in its configuration.
 
 ## Use it in a product
 

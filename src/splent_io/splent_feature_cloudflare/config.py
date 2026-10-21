@@ -2,8 +2,9 @@
 
 Set TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY in the product's .env (dev/prod).
 The defaults are Cloudflare's official TEST keys, so development works out of
-the box. A live site sets its real keys, because the test secret does not
-protect its forms. The settings screen warns while it is in effect.
+the box. A live site sets its real keys, because the test secret, like an
+empty one, does not protect its forms. The settings screen warns while
+either is in effect.
 """
 
 import os
