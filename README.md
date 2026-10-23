@@ -43,7 +43,12 @@ CAPTCHA_PROTECTED_FORMS = ["contact", "comment", "careers"]
 ```
 
 The product installs `splent_feature_captcha` too, which cloudflare now
-requires.
+requires, in the same change that upgrades cloudflare and sets the forms. On
+the first request captcha's log names any form in `CAPTCHA_PROTECTED_FORMS`
+the product does not have, and says so as an error when that leaves no form
+protected, which is what a product without a sign-up that kept the default
+sees. captcha added next to cloudflare 0.2 or older leaves the forms to it,
+as before, and the log says to upgrade it.
 
 ## Access
 
