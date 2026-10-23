@@ -10,15 +10,40 @@ product starts. What this feature provides and requires is listed in the
 
 ## What it does
 
-Cloudflare Turnstile as the product's captcha. It registers the generic
-`CaptchaService`, gives templates `captcha_script()` and `captcha_widget()`,
-and vetoes the comment, contact and careers submissions whose token does not
-verify. The keys come from the settings stored by the panel first and from
+Cloudflare Turnstile as the product's captcha. It is one of the providers
+of `splent_feature_captcha`, next to `splent_feature_recaptcha` (Google
+reCAPTCHA) and `splent_feature_captcha_image` (an image the product draws
+itself). A product installs `captcha` and one of them.
+
+`CloudflareService` implements captcha's `CaptchaService` and registers
+through it. captcha does the rest, the same for every provider: it draws
+the widget and Cloudflare's script on the forms named in
+`CAPTCHA_PROTECTED_FORMS` (the sign-up alone by default) and asks
+`verify()` for the token they post as `cf-turnstile-response`. See
+captcha's README for the forms it can protect.
+
+The keys come from the settings stored by the panel first and from
 `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` second. Their defaults are
-Cloudflare's test keys, which always pass, so development works out of the
-box.
+Cloudflare's test keys, so development works out of the box, and a live
+site sets its own pair. Without a site key no widget is drawn, and without
+a secret every submission goes through.
 
 The panel edits the keys at `/admin/captcha`.
+
+## Upgrading from 0.2
+
+0.2 checked the comment, contact and careers forms on its own, whatever the
+product wanted, and never the sign-up. Now captcha decides, and by default
+it checks the sign-up alone. A product that relied on the old forms names
+them:
+
+```toml
+[tool.splent.config]
+CAPTCHA_PROTECTED_FORMS = ["contact", "comment", "careers"]
+```
+
+The product installs `splent_feature_captcha` too, which cloudflare now
+requires.
 
 ## Access
 
@@ -26,8 +51,8 @@ The panel edits the keys at `/admin/captcha`.
 keys are site secrets and switch the captcha of every form, so staff are
 refused too. Any other signed-in account gets 403 and does not see the
 Captcha link in the sidebar, and an anonymous visitor is sent to log in.
-The feature has no public screen of its own. Its check runs, through their
-signals, inside the forms other features open to everyone, signed in or
+The feature has no public screen of its own. Its check runs, through
+captcha, inside the forms other features open to everyone, signed in or
 not.
 
 There is no setting for this role, and a refinement cannot replace the view
@@ -70,6 +95,7 @@ here or sets it in its configuration.
 ## Use it in a product
 
 ```bash
+splent feature:add splent_feature_captcha
 splent feature:add splent_feature_cloudflare
 ```
 

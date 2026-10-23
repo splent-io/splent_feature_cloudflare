@@ -36,7 +36,7 @@ cli_version = "1.11.0"
 # and provides.routes_manual (routes built from configuration at
 # registration time, which have no literal path to find in source).
 [tool.splent.contract]
-description = "Cloudflare Turnstile captcha protection for comment and contact forms"
+description = "Cloudflare Turnstile as the provider of captcha, which asks it for the answers of the forms it protects"
 archetype = "light"
 
 [tool.splent.contract.provides]
@@ -45,7 +45,7 @@ blueprints = ["cloudflare_bp"]
 models     = []
 commands   = ["hello"]
 hooks      = ["layout.authenticated_sidebar"]
-services   = ["CaptchaService"]
+services   = ["CloudflareService"]
 signals    = []
 translations = ["es"]
 docker     = []
@@ -54,13 +54,12 @@ docker     = []
 hello = { usage = "", help = "Example command, replace it with your own." }
 
 [tool.splent.contract.requires]
-features = ["settings"]
-features_optional = ["careers", "comments", "contact"]
+features = ["captcha", "settings"]
 env_vars = ["TURNSTILE_SECRET_KEY", "TURNSTILE_SITE_KEY"]
-signals  = ["careers-submitting", "comment-submitting", "contact-submitting"]
+signals  = []
 
 [tool.splent.contract.extensible]
-services  = ["CaptchaService"]
+services  = ["CloudflareService"]
 templates = ["cloudflare/admin/settings.html"]
 models    = []
 hooks     = ["layout.authenticated_sidebar"]

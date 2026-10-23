@@ -3,23 +3,27 @@ from flask import current_app
 from markupsafe import Markup
 
 from splent_framework.services.service_locator import service_proxy
+from splent_io.splent_feature_captcha import CaptchaService
 from splent_io.splent_feature_cloudflare.config import TEST_SECRET_KEY
 
 VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
 
 
-class CloudflareService:
+class CloudflareService(CaptchaService):
     """Cloudflare Turnstile, a CAPTCHA that protects forms from spam.
 
-    A utility service with no DB model. Registered under the generic
-    ``CaptchaService`` name so consumers stay provider-agnostic. Templates use
-    the captcha_widget()/captcha_script() helpers; routes call
-    ``verify(token, remoteip)`` before accepting a submission.
+    A utility service with no DB model. It implements captcha's
+    CaptchaService and registers through captcha, which draws the widget on
+    the forms it protects and asks ``verify(token, remoteip)`` for their
+    answers, as it does with recaptcha and captcha_image.
 
     Keys are read from the admin-editable SettingsService first (so they can be
     changed at runtime from the admin panel), falling back to the product's
     config/.env (TURNSTILE_SITE_KEY / TURNSTILE_SECRET_KEY).
     """
+
+    # Where the Turnstile widget posts its token.
+    field_name = "cf-turnstile-response"
 
     def _setting(self, key):
         """Read an admin-editable setting, tolerating an absent SettingsService."""
