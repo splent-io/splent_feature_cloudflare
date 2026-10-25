@@ -11,9 +11,6 @@ license = "LGPL-3.0-or-later"
 license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
-    # Access policies, which let another feature decide who opens the admin
-    # screens, and has_role asked for the endpoint a link opens, so the
-    # sidebar follows them, live in the framework since 1.20.0.
     "splent_framework>=1.20.0",
 ]
 
@@ -28,13 +25,6 @@ exclude = ["*.tests", "*.tests.*"]
 [tool.splent]
 cli_version = "1.11.0"
 
-# ── Feature Contract (auto-generated) ────────────────────────────────────────
-# Run `splent feature:contract --write` to refresh it from the source.
-# A refresh keeps description, category, tags, env,
-# requires.features_manual (dependencies invisible to static analysis),
-# requires.features_optional (what the scan infers is added to it)
-# and provides.routes_manual (routes built from configuration at
-# registration time, which have no literal path to find in source).
 [tool.splent.contract]
 description = "Cloudflare Turnstile as the provider of captcha, which asks it for the answers of the forms it protects"
 archetype = "light"
@@ -62,12 +52,6 @@ models    = []
 hooks     = ["layout.authenticated_sidebar"]
 routes    = true
 
-# ── Configuration ─────────────────────────────────────────────────────────
-# The defaults are Cloudflare's documented Turnstile TEST keys, so
-# development works out of the box. A production product sets its real pair
-# in its own .env. With an empty secret the check passes every submission,
-# and the test secret passes only Cloudflare's public test token, so neither
-# protects the forms. The settings screen warns about both.
 [tool.splent.config]
 TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
 TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
