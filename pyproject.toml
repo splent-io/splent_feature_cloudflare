@@ -43,15 +43,12 @@ archetype = "light"
 routes     = ["/admin/captcha"]
 blueprints = ["cloudflare_bp"]
 models     = []
-commands   = ["hello"]
+commands   = []
 hooks      = ["layout.authenticated_sidebar"]
 services   = ["CloudflareService"]
 signals    = []
 translations = ["es"]
 docker     = []
-
-[tool.splent.contract.provides.commands_help]
-hello = { usage = "", help = "Example command, replace it with your own." }
 
 [tool.splent.contract.requires]
 features = ["captcha", "settings"]
