@@ -20,7 +20,7 @@ places.
 
 from splent_framework.services.service_locator import service_proxy
 from splent_io.splent_feature_auth.repositories import UserRepository
-from splent_io.splent_feature_cloudflare.config import TEST_SECRET_KEY
+from splent_io.splent_feature_cloudflare.services import TEST_SECRET_KEY
 
 # The marks of the warnings, stable whatever language the screen speaks.
 # Each one names the case, the test key or no secret at all.
@@ -106,9 +106,11 @@ def test_the_remove_box_clears_the_stored_secret(test_client):
     _save(test_client, site_key=SITE_KEY, secret_key="", remove_secret_key="1")
     assert _stored(test_client, "turnstile_secret_key") is None
     with test_client.application.app_context():
-        # The product's configured secret answers again.
+        # The product's configured secret answers again, or Cloudflare's
+        # test secret while the product gives none.
         assert service_proxy("CaptchaService").secret_key() == (
-            test_client.application.config.get("TURNSTILE_SECRET_KEY", "")
+            test_client.application.config.get("TURNSTILE_SECRET_KEY")
+            or TEST_SECRET_KEY
         )
 
 
@@ -140,12 +142,16 @@ def test_the_screen_warns_while_the_test_secret_is_in_effect(test_client, monkey
     assert ANY_HANDED_BACK not in html
 
 
-def test_the_screen_warns_while_no_secret_is_in_effect(test_client, monkeypatch):
+def test_without_a_configured_secret_the_test_secret_is_in_effect(
+    test_client, monkeypatch
+):
+    """TURNSTILE_SECRET_KEY has no default; empty, Cloudflare's test secret
+    answers, and the screen warns about it."""
     _as_admin(test_client)
     _configure(test_client, monkeypatch, "")
     html = _screen(test_client)
-    assert NONE_IN_EFFECT in html
-    assert IN_EFFECT not in html
+    assert IN_EFFECT in html
+    assert NONE_IN_EFFECT not in html
     # Nothing is stored, so there is no remove box to warn beside.
     assert ANY_HANDED_BACK not in html
 
@@ -158,8 +164,9 @@ def test_a_real_stored_secret_over_no_configured_one_says_what_the_box_hands_bac
     _store(test_client, turnstile_site_key=SITE_KEY, turnstile_secret_key=SECRET_KEY)
     html = _screen(test_client)
     assert ANY_IN_EFFECT not in html
-    assert NONE_HANDED_BACK in html
-    assert HANDS_BACK not in html
+    # Removing it hands the check to Cloudflare's test secret.
+    assert HANDS_BACK in html
+    assert NONE_HANDED_BACK not in html
 
 
 def test_the_screen_warns_when_the_test_secret_is_the_one_stored(
@@ -212,7 +219,7 @@ def test_removing_the_secret_onto_the_test_key_warns_on_the_next_screen(
     assert IN_EFFECT in response.get_data(as_text=True)
 
 
-def test_removing_the_secret_onto_no_secret_warns_on_the_next_screen(
+def test_removing_the_secret_onto_no_configured_one_warns_on_the_next_screen(
     test_client, monkeypatch
 ):
     _as_admin(test_client)
@@ -224,4 +231,4 @@ def test_removing_the_secret_onto_no_secret_warns_on_the_next_screen(
         follow_redirects=True,
     )
     assert response.status_code == 200
-    assert NONE_IN_EFFECT in response.get_data(as_text=True)
+    assert IN_EFFECT in response.get_data(as_text=True)

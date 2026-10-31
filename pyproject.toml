@@ -54,4 +54,8 @@ routes    = true
 
 [tool.splent.config]
 TURNSTILE_SITE_KEY = "1x00000000000000000000AA"
-TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA"
+TURNSTILE_SECRET_KEY = ""
+
+[tool.splent.config_schema]
+TURNSTILE_SITE_KEY = { type = "str", bind = "deploy", help = "The Turnstile site key. Cloudflare's public test key by default, for development only." }
+TURNSTILE_SECRET_KEY = { type = "secret", help = "The Turnstile secret key. Empty uses Cloudflare's public test secret, which keeps no bot out." }

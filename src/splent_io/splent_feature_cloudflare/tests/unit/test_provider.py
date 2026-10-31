@@ -14,7 +14,10 @@ from flask import Flask
 from splent_framework.services.service_locator import get_service_class
 from splent_io.splent_feature_captcha.services import CaptchaService
 from splent_io.splent_feature_cloudflare import init_feature, inject_context_vars
-from splent_io.splent_feature_cloudflare.services import CloudflareService
+from splent_io.splent_feature_cloudflare.services import (
+    TEST_SECRET_KEY,
+    CloudflareService,
+)
 
 SITE_KEY = "a-site-key"
 
@@ -70,6 +73,14 @@ def test_without_a_site_key_nothing_is_drawn(app):
 
     assert str(CloudflareService().widget()) == ""
     assert str(CloudflareService().script_tag()) == ""
+
+
+def test_without_a_secret_cloudflares_test_secret_is_used(app):
+    """The secret has no default in a committed file; development still
+    works on Cloudflare's public test pair."""
+    app.config["TURNSTILE_SECRET_KEY"] = ""
+
+    assert CloudflareService().secret_key() == TEST_SECRET_KEY
 
 
 def test_without_a_token_the_answer_is_refused(app):

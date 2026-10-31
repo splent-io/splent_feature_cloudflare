@@ -6,9 +6,14 @@ from splent_framework.assets.feature_assets import mark_painted
 from splent_framework.managers.security_headers_manager import csp_nonce
 from splent_framework.services.service_locator import service_proxy
 from splent_io.splent_feature_captcha import CaptchaService
-from splent_io.splent_feature_cloudflare.config import TEST_SECRET_KEY
 
 VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+
+#: Cloudflare's documented test secret, the pair of the test site key
+#: TURNSTILE_SITE_KEY defaults to. Used while neither the panel nor the
+#: deployment gives a secret, so development works; never right for a live
+#: site (leaves_forms_open).
+TEST_SECRET_KEY = "1x0000000000000000000000000000000AA"
 
 #: What Turnstile loads, for the page's Content-Security-Policy (csp.ask in
 #: init_feature; the product approves it in [tool.splent.csp]).
@@ -47,8 +52,9 @@ class CloudflareService(CaptchaService):
         )
 
     def configured_secret_key(self):
-        """The product's TURNSTILE_SECRET_KEY, used when none is stored."""
-        return current_app.config.get("TURNSTILE_SECRET_KEY", "")
+        """The product's TURNSTILE_SECRET_KEY, used when none is stored, and
+        Cloudflare's test secret while the product gives none."""
+        return current_app.config.get("TURNSTILE_SECRET_KEY") or TEST_SECRET_KEY
 
     def secret_key(self):
         return self._setting("turnstile_secret_key") or self.configured_secret_key()

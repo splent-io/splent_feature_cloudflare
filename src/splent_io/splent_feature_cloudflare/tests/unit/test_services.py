@@ -9,7 +9,7 @@ for an empty secret and for the test key, false for a real one.
 
 import pytest
 
-from splent_io.splent_feature_cloudflare.config import TEST_SECRET_KEY
+from splent_io.splent_feature_cloudflare.services import TEST_SECRET_KEY
 from splent_io.splent_feature_cloudflare.services import CloudflareService
 
 
