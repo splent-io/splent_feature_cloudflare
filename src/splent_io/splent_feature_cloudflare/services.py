@@ -2,11 +2,20 @@ import requests
 from flask import current_app
 from markupsafe import Markup
 
+from splent_framework.assets.feature_assets import mark_painted
+from splent_framework.managers.security_headers_manager import csp_nonce
 from splent_framework.services.service_locator import service_proxy
 from splent_io.splent_feature_captcha import CaptchaService
 from splent_io.splent_feature_cloudflare.config import TEST_SECRET_KEY
 
 VERIFY_URL = "https://challenges.cloudflare.com/turnstile/v0/siteverify"
+
+#: What Turnstile loads, for the page's Content-Security-Policy (csp.ask in
+#: init_feature; the product approves it in [tool.splent.csp]).
+CSP_SOURCES = {
+    "script-src": ["https://challenges.cloudflare.com"],
+    "frame-src": ["https://challenges.cloudflare.com"],
+}
 
 
 class CloudflareService(CaptchaService):
@@ -65,16 +74,18 @@ class CloudflareService(CaptchaService):
         key = self.site_key()
         if not key:
             return Markup("")
-        return Markup(f'<div class="cf-turnstile" data-sitekey="{key}"></div>')
+        return Markup('<div class="cf-turnstile" data-sitekey="{}"></div>').format(key)
 
     def script_tag(self):
         """The Turnstile JS, to include once on a page that renders the widget."""
         if not self.enabled():
             return Markup("")
+        # captcha draws it in the form's page: the page gets the sources.
+        mark_painted("cloudflare")
         return Markup(
             '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"'
-            " async defer></script>"
-        )
+            ' nonce="{}" async defer></script>'
+        ).format(csp_nonce())
 
     def verify(self, token, remoteip=None):
         """Validate a Turnstile token with Cloudflare. Returns True/False.

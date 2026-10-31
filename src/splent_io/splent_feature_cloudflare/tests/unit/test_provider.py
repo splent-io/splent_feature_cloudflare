@@ -74,3 +74,22 @@ def test_without_a_site_key_nothing_is_drawn(app):
 
 def test_without_a_token_the_answer_is_refused(app):
     assert CloudflareService().verify(None) is False
+
+
+def test_the_script_carries_the_pages_nonce(app):
+    """A Content-Security-Policy that is enforced runs it only with it."""
+    from splent_framework.managers.security_headers_manager import csp_nonce
+
+    with app.test_request_context():
+        assert f'nonce="{csp_nonce()}"' in str(CloudflareService().script_tag())
+
+
+def test_it_asks_the_policy_for_what_its_widget_loads(app):
+    from splent_framework.managers import csp
+
+    csp.clear_asked()
+    init_feature(app)
+    asked = csp.asked_by("cloudflare", app)
+    csp.clear_asked()
+    assert "https://challenges.cloudflare.com" in asked["script-src"]
+    assert "https://challenges.cloudflare.com" in asked["frame-src"]

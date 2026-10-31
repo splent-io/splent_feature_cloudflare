@@ -4,10 +4,8 @@ from flask_babel import gettext as _
 from splent_io.splent_feature_cloudflare import cloudflare_bp
 from splent_io.splent_feature_cloudflare.services import CloudflareService
 from splent_framework.decorators.decorators import role_required
+from splent_framework.roles import ADMIN_ROLES
 from splent_framework.services.service_locator import service_proxy
-
-# The captcha keys are site secrets, so only administrators manage them.
-ADMIN_ROLES = ("admin",)
 
 
 def _why_open(secret):
