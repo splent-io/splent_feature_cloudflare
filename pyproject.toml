@@ -12,6 +12,7 @@ license-files = ["COPYING", "COPYING.LESSER"]
 
 dependencies = [
     "splent_framework>=1.44.0",
+    "requests>=2.32",
 ]
 
 [tool.setuptools]
